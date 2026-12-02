@@ -48,7 +48,7 @@ def fig_curves(out: str, rng) -> dict:
     fig = layout.figure("double", top + layout.head_mm(True) + h + T.FOOT_LABEL + 3 * T.LINE)
     a, b, c = layout.columns(fig, 3)
     axis.legend(fig, METHODS, T.MARGIN, 1.0, "line")
-    ax = layout.panel(fig, a, top, h, "a", "Robustness to click error", "DSC (%), n = 60 patients", right_w=13)
+    ax = layout.panel(fig, a, top, h, "a", "Robustness to click error", "DSC (%), n = 60 patients", right_w=14)
     x = np.arange(4)
     ys = [np.array(v, float) for v in ([76, 74, 72, 69], [75, 68, 55, 39], [66, 49, 30, 17])]
     for k, (y, s) in enumerate(zip(ys, METHODS)):
@@ -57,7 +57,7 @@ def fig_curves(out: str, rng) -> dict:
     ax.set_xlim(-0.35, 3.35)
     ax.set_xticks(x, ["0", "2", "4", "8"])
     ax.set_xlabel("Click offset (mm)")
-    end_labels(ax, 3.1, [y[-1] for y in ys], METHODS)
+    end_labels(ax, 3, [y[-1] for y in ys], METHODS)
     ax = layout.panel(fig, b, top, h, "b", "Detection ROC", "500 scans, 120 with lesion", axis_w=10)
     fpr = np.linspace(0, 1, 200)
     for s, k in zip(METHODS[:2], (0.14, 0.3)):

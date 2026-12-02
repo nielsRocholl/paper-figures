@@ -58,9 +58,9 @@ def spread(y: np.ndarray, gap: float) -> np.ndarray:
 
 
 def end_labels(ax: Axes, x: float, ys: list, series: list) -> None:
-    """Name each line right of its last point, instead of a legend."""
+    """Name each line right of its last point, instead of a legend. x is the last data x; dodged points are cleared."""
     pts = np.array([ax.transData.transform((x, y))[1] for y in ys]) * 72 / ax.figure.dpi
     for y, old, new, s in zip(ys, pts, spread(pts, T.PT_BODY * 1.25), series):
-        ax.annotate(s.name, (x, y), xytext=(T.LABEL_SPACE / T.PT_MM + 2, new - old), textcoords="offset points", ha="left", va="center",
+        ax.annotate(s.name, (x, y), xytext=(getattr(ax, "fk_reach", 0) + T.LABEL_SPACE / T.PT_MM + 2, new - old), textcoords="offset points", ha="left", va="center",
                     fontsize=T.PT_BODY, color=T.ACCENT if s.strong else T.INK2, fontweight="bold" if s.strong else "normal", annotation_clip=False,
                     arrowprops=dict(arrowstyle="-", lw=0.5, color=T.RULE, shrinkA=0.5, shrinkB=1.5) if abs(new - old) > 3 else None)

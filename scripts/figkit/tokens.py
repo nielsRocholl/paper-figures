@@ -99,7 +99,7 @@ BAND_ALPHA = 0.15
 TICK_LEN = 2.0
 TICK_PAD = 1.6
 LABEL_PAD = 2.5
-DODGE_PT = 3.2
+DODGE_PT = 6.0  # centre to centre of dodged series: clear air between neighbouring markers and caps
 
 # Narrow bands: cut axes. One cut mark (white gap, three dots on the axis line), same size on every figure
 MIN_DIFF_MM = 2.0  # compared estimates closer than this on paper look equal: the save refuses

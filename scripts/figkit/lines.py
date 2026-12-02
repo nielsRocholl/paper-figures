@@ -25,6 +25,7 @@ def points(ax: Axes, x, y, lo, hi, s, k: int = 0, n: int = 1, join: bool = True)
     for xi, a, b in zip(x, lo, hi):
         whisker(ax, xi, a, b, color=s.line or s.color, transform=tr, z=2.5)
     ax.plot(x, y, transform=tr, zorder=3.5, clip_on=False, **_marker(s))
+    ax.fk_reach = (n - 1) / 2 * T.DODGE_PT  # how far the outermost series sits from its x; end_labels clears it
     watch(ax, "y", y)
 
 
