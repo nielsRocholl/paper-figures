@@ -3,6 +3,9 @@
 | Question | Plot | figkit | Must show |
 |---|---|---|---|
 | Which method is better (summary) | grouped bars, ≤4 series | `bars.bars` | CI, per-unit dots, value row |
+| Same, but scores within a few points | cut bars or zoomed points | `bars.bars(brk=)`, `hbars(brk=)`, `zoom.zoomed` | cut mark, CI, paired difference |
+| Two metrics trading off (recall, precision) | crosses with iso-F1 | `tradeoff.cross`, `tradeoff.iso_f1` | CI both ways, direct names |
+| One profile over 5–8 metrics | radar, ≤3 series | `radar.radar` | CI band, ring values, difference panel |
 | Per-case metric (DSC, HD95, volume error) | box + all units | `dist.box_strip` | n per group |
 | Whole distribution, tails | ECDF | `dist.ecdf` | median |
 | Is the gain real, per subgroup | forest of paired differences | `forest.forest` | null line, numbers; sorted |

@@ -1,6 +1,6 @@
 ---
 name: paper-figures
-description: Make publication figures for scientific journals (Medical Image Analysis, Nature family, The Lancet family, IEEE, theses, books) in one fixed design language, with the statistics reviewers demand and one clear message per figure. Use this whenever the user asks for a figure, plot, chart, graph, panel, forest plot, ROC or Kaplan-Meier curve, confusion matrix, qualitative image grid, or asks to restyle, fix, review or caption a figure for a paper, manuscript, supplement, thesis or rebuttal, even if they do not say "journal". Also use for any matplotlib code that ends up in a LaTeX or Word manuscript. Data figures only: not for method, pipeline or architecture diagrams.
+description: Make publication figures for scientific journals (Medical Image Analysis, Nature family, The Lancet family, IEEE, theses, books) in one fixed design language, with the statistics reviewers demand and one clear message per figure. Use this whenever the user asks for a figure, plot, chart, graph, panel, forest plot, ROC or Kaplan-Meier curve, precision-recall or radar chart, confusion matrix, qualitative image grid, or asks to restyle, fix, review or caption a figure for a paper, manuscript, supplement, thesis or rebuttal, even if they do not say "journal". Also use for any matplotlib code that ends up in a LaTeX or Word manuscript. Data figures only: not for method, pipeline or architecture diagrams.
 ---
 
 # Paper figures
@@ -25,6 +25,7 @@ Scope: figures that show data (plots and image panels). Method, pipeline and arc
 - Page width is a column width; include at scale 1.0. Never rescale in LaTeX or Word.
 - One method = one `Series` (colour, marker, dash) in every figure of a paper. Define them once per paper.
 - Every estimate shows its interval; every figure states n.
+- Close scores stay visible: 92 against 95 never sits on a plain 0 to 100 axis. Break or zoom and mark it ([design.md](references/design.md), Narrow bands). `save` refuses hidden differences.
 
 ## Story
 - One figure, one claim. One panel, one question. Cut panels that do not serve the claim (supplement).

@@ -17,5 +17,7 @@ Needs Python 3.9+ with matplotlib and numpy. Then ask Claude for a figure, or ty
 ![Curves](examples/gallery/fig2_curves.png)
 ![Relations](examples/gallery/fig3_relations.png)
 ![Image panels](examples/gallery/fig4_images.png)
+![Close scores: broken and zoomed axes](examples/gallery/fig5_narrow_band.png)
+![Radar with paired differences](examples/gallery/fig6_radar.png)
 
 Start at [SKILL.md](SKILL.md).

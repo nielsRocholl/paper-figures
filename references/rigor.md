@@ -18,7 +18,8 @@ Run before handing over. Report each failed item to the user; do not paper over 
 - [ ] Internal and external results separated and labelled.
 - [ ] Segmentation: overlap and boundary metric, plus detection rate; size subgroups.
 - [ ] Detection: operating point fixed before testing; FP per scan.
-- [ ] Axes not truncated to inflate gaps; bars from zero.
+- [ ] Bars from zero, or cut with the gap-and-dots mark (dots on the axis and in each bar); zoomed axes cut the same way; radar centre value named. Intervals shown, so a zoom cannot overstate a gap.
+- [ ] Close scores visibly separable at print size.
 
 ## Images
 - [ ] Case selection rule stated (percentile or random); at least one failure.

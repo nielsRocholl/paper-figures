@@ -10,13 +10,14 @@ from figkit import tokens as T
 from figkit.color import ink_on
 from figkit.layout import mm_per_unit
 from figkit.text import interval, num, value_label
+from figkit.zoom import bridge, cut, watch
 
 
 def whisker(ax: Axes, at: float, lo: float, hi: float, color: str = T.WHISKER, horizontal: bool = False, transform=None, z: float = 5) -> None:
-    """The one interval glyph of the language: line and caps with a white rim, readable on any fill and over dots."""
+    """The one interval glyph of the language: fine line and short caps with a hairline white edge, clear on any fill and over dots."""
     tr = transform if transform is not None else ax.transData
     xs, ys = ([lo, hi], [at, at]) if horizontal else ([at, at], [lo, hi])
-    for c, rim, dz in (("white", T.WHISKER_EDGE, 0.0), (color, 0.0, 0.1)):  # whole rim first, so it never cuts the ink
+    for c, rim, dz in (("white", T.WHISKER_EDGE, 0.0), (color, 0.0, 0.1)):  # whole edge first, so it never cuts the ink
         ax.plot(xs, ys, color=c, lw=T.LW_WHISKER + rim, solid_capstyle="butt", transform=tr, zorder=z + dz)
         ax.plot(xs, ys, ls="none", marker="|" if horizontal else "_", ms=T.CAP_PT + rim, mew=T.LW_WHISKER + rim, color=c, transform=tr, zorder=z + dz)
 
@@ -27,14 +28,17 @@ def jitter(v: np.ndarray) -> np.ndarray:
 
 
 def bars(ax: Axes, groups: list, series: list, est: np.ndarray, lo: np.ndarray, hi: np.ndarray, ylim: tuple,
-         points: list | None = None, values: bool = True, fmt: str = "{:.1f}") -> np.ndarray:
+         points: list | None = None, values: bool = True, fmt: str = "{:.1f}", brk: float | None = None) -> np.ndarray:
     """Grouped vertical bars, est/lo/hi shaped (series, groups). points[s][g]: per-unit values drawn as dots.
-    Value labels form one row above the plot area (reserve it with layout.head_mm(values=True)). Returns bar centres."""
+    Value labels form one row above the plot area (reserve it with layout.head_mm(values=True)). Returns bar centres.
+    Scores in a narrow band: brk=85 cuts 0..85 out behind the cut mark and sets the ticks (do not call axis.scale on y)."""
     S, G = len(series), len(groups)
     assert est.shape == lo.shape == hi.shape == (S, G), f"est {est.shape}, lo {lo.shape}, hi {hi.shape} vs expected ({S}, {G})"
-    assert ylim[0] == 0, f"ylim {ylim} vs expected a zero start: truncated bars mislead (use lines.points instead)"
+    assert ylim[0] == 0, f"ylim {ylim} vs expected a zero start: truncated bars mislead (use brk= or lines.points)"
+    assert brk is None or (points is None and lo.min() >= brk), f"brk {brk} vs expected no points and every interval above it (lowest {lo.min()})"
     ax.set_xlim(-0.5, G - 0.5)
     ax.set_ylim(*ylim)
+    base = cut(ax, "y", (brk, ylim[1])) if brk else 0.0
     unit = mm_per_unit(ax)[0]
     need = S * T.BAR_W + (S - 1) * T.BAR_SPACE + T.GROUP_SPACE
     assert need <= unit + 1e-6, f"group needs {need:.1f} mm vs {unit:.1f} mm available; widen the panel or use fewer groups"
@@ -42,13 +46,15 @@ def bars(ax: Axes, groups: list, series: list, est: np.ndarray, lo: np.ndarray, 
     xs = np.arange(G)[None, :] + (np.arange(S)[:, None] - (S - 1) / 2) * step
     for s, ser in enumerate(series):
         for g in range(G):
-            ax.add_patch(Rectangle((xs[s, g] - w / 2, 0), w, est[s, g], color=ser.color, lw=0, zorder=2))
+            ax.add_patch(Rectangle((xs[s, g] - w / 2, base), w, est[s, g] - base, color=ser.color, lw=0, zorder=2))
+            if brk:
+                bridge(ax, "y", xs[s, g], w, ser.color)
             if points is not None and len(points[s][g]):
                 p = np.asarray(points[s][g], float)
                 u = jitter(p)  # two side strips; the middle stays free for the whisker
-                half = T.BAR_W / 2 - T.DOT_PT * 25.4 / 72  # dots stay inside the bar: an in-bar dot is invisible on white
+                half = T.BAR_W / 2 - T.DOT_PT_BAR * T.PT_MM  # dots stay inside the bar: an in-bar dot is invisible on white
                 off = np.where(u < 0, -1, 1) * (T.DOT_CLEAR + 2 * np.abs(u) * (half - T.DOT_CLEAR)) / unit
-                ax.scatter(xs[s, g] + off, p, s=T.DOT_PT ** 2, c=np.where(p < est[s, g], ink_on(ser.color), T.INK),
+                ax.scatter(xs[s, g] + off, p, s=T.DOT_PT_BAR ** 2, c=np.where(p < est[s, g], ink_on(ser.color), T.INK),
                            alpha=T.DOT_ALPHA_BAR, lw=0, zorder=3, clip_on=False)
             whisker(ax, xs[s, g], lo[s, g], hi[s, g])
             if values:
@@ -56,31 +62,39 @@ def bars(ax: Axes, groups: list, series: list, est: np.ndarray, lo: np.ndarray, 
     ax.set_xticks(range(G), groups)
     ax.tick_params(axis="x", length=0, labelcolor=T.INK)
     ax.yaxis.grid(True)
+    watch(ax, "y", est)
     return xs
 
 
-def hbars(ax: Axes, labels: list, colors: list, est: np.ndarray, lo: np.ndarray, hi: np.ndarray, xlim: tuple, fmt: str = "{:.1f}") -> None:
+def hbars(ax: Axes, labels: list, colors: list, est: np.ndarray, lo: np.ndarray, hi: np.ndarray, xlim: tuple, fmt: str = "{:.1f}",
+          brk: float | None = None) -> None:
     """One horizontal bar per row on a grey track, its interval on a thin rail below, 'est (lo to hi)' in a right-hand
-    column (reserve it with panel(right_w=...)). Plot height should be len(labels) * HBAR_PITCH."""
+    column (reserve it with panel(right_w=...)). Plot height should be len(labels) * HBAR_PITCH.
+    Scores in a narrow band: brk=85 cuts 0..85 out behind one cut mark through all rows and sets the ticks."""
     n = len(labels)
     assert est.shape == lo.shape == hi.shape == (n,), f"est {est.shape}, lo {lo.shape}, hi {hi.shape} vs expected ({n},)"
     assert xlim[0] == 0, f"xlim {xlim} vs expected a zero start"
+    assert brk is None or lo.min() >= brk, f"brk {brk} vs expected every interval above it (lowest {lo.min()})"
     ax.set_xlim(*xlim)
     ax.set_ylim(n - 0.5, -0.5)
+    base = cut(ax, "x", (brk, xlim[1]), grid=False) if brk else 0.0
     uy = mm_per_unit(ax)[1]
     h, drop = T.HBAR_H / uy, T.RAIL_DROP / uy
     for i in range(n):
         y = i - drop / 2  # centre of the bar; bar + rail are centred on the row
-        ax.add_patch(Rectangle((0, y - h / 2), xlim[1], h, color=T.TRACK, lw=0, zorder=1))
-        ax.add_patch(Rectangle((0, y - h / 2), est[i], h, color=colors[i], lw=0, zorder=2))
+        ax.add_patch(Rectangle((base, y - h / 2), xlim[1] - base, h, color=T.TRACK, lw=0, zorder=1))
+        ax.add_patch(Rectangle((base, y - h / 2), est[i] - base, h, color=colors[i], lw=0, zorder=2))
+        if brk:
+            bridge(ax, "x", y, h, colors[i])
         rail = y + h / 2 + drop
-        ax.plot(xlim, [rail, rail], color=T.TRACK, lw=0.45, solid_capstyle="butt", clip_on=False)
+        ax.plot((base, xlim[1]), [rail, rail], color=T.TRACK, lw=T.LW_RAIL, solid_capstyle="butt", clip_on=False)
         whisker(ax, rail, lo[i], hi[i], horizontal=True)
         ax.annotate(interval(est[i], lo[i], hi[i], fmt), (1, i), xycoords=("axes fraction", "data"), xytext=(T.LABEL_SPACE / T.PT_MM + 2, 0),
                     textcoords="offset points", ha="left", va="center", fontsize=T.PT_NOTE, color=T.INK2, annotation_clip=False)
     ax.set_yticks(np.arange(n) - drop / 2, labels)
     ax.tick_params(axis="y", length=0, labelcolor=T.INK)
     ax.spines["left"].set_visible(False)
+    watch(ax, "x", est[:, None])
 
 
 def stacked(ax: Axes, rows: list, counts: np.ndarray, series: list, min_label_mm: float = 5.0) -> None:

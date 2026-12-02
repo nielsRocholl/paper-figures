@@ -9,6 +9,7 @@ from matplotlib.transforms import ScaledTranslation
 from figkit import tokens as T
 from figkit.bars import whisker
 from figkit.color import contrast
+from figkit.zoom import watch
 
 
 def _marker(s) -> dict:
@@ -24,6 +25,7 @@ def points(ax: Axes, x, y, lo, hi, s, k: int = 0, n: int = 1, join: bool = True)
     for xi, a, b in zip(x, lo, hi):
         whisker(ax, xi, a, b, color=s.line or s.color, transform=tr, z=2.5)
     ax.plot(x, y, transform=tr, zorder=3.5, clip_on=False, **_marker(s))
+    watch(ax, "y", y)
 
 
 def curve(ax: Axes, x, y, lo, hi, s, step: bool = False) -> None:

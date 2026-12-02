@@ -13,7 +13,7 @@ PT_MM = 25.4 / 72  # mm per pt
 # Neutrals: warm greys, never pure or cool black
 BG = "#FFFFFF"
 INK = "#1C1A17"  # headings, axis labels, category names
-INK2 = "#5C5851"  # tick labels, whiskers, secondary text
+INK2 = "#5C5851"  # tick labels, secondary text
 INK3 = "#918C84"  # reference lines, comparator 1
 RULE = "#D6D3CC"  # spines, ticks
 HAIR = "#EBE9E4"  # gridlines
@@ -82,24 +82,41 @@ LW_SPINE = 0.5
 LW_GRID = 0.4
 LW_REF = 0.6  # zero, identity, chance
 LW_DATA = 1.1
-WHISKER = INK  # error bars are the darkest mark on a bar: never the colour of fill or dots
-LW_WHISKER = 1.0
-WHISKER_EDGE = 1.4  # white rim added to the whisker width (half on each side)
-CAP_PT = 4.2  # full whisker cap width
+WHISKER = INK  # intervals on bars and rails: never the colour of fill or dots
+LW_WHISKER = 0.65  # every interval: bars, rail, points, crosses, forest
+WHISKER_EDGE = 0.6  # white edge added to the whisker width (half on each side): lifts it off dark fills and dots
+CAP_PT = 2.8  # full whisker cap width; narrower than DODGE_PT, so dodged caps never touch
+LW_RAIL = 0.5  # track of the interval rail under a horizontal bar
 LW_BOX = 0.7  # box and box whiskers
-LW_FOREST = 0.9  # forest interval line
 LW_CENSOR = 0.7
 CENSOR_PT = 3.4
 HALO_PT = 1.6
 MARKER_PT = 3.2
 DOT_PT = 1.4  # per-unit dots
 DOT_ALPHA = 0.55
-DOT_ALPHA_BAR = 0.45  # fainter behind error bars
+DOT_PT_BAR, DOT_ALPHA_BAR = 1.3, 0.42  # on bars: smaller and fainter, so the fine whisker leads
 BAND_ALPHA = 0.15
 TICK_LEN = 2.0
 TICK_PAD = 1.6
 LABEL_PAD = 2.5
 DODGE_PT = 3.2
+
+# Narrow bands: cut axes. One cut mark (white gap, three dots on the axis line), same size on every figure
+MIN_DIFF_MM = 2.0  # compared estimates closer than this on paper look equal: the save refuses
+CUT_STUB_MM = 5.0  # axis start (the floor, usually 0) to the first value that runs linearly
+CUT_GAP_MM = 2.4  # white gap right across the panel
+CUT_OVER_MM = 0.35  # gap reach past the axis line, so the line is cleanly cut (ticks and labels untouched)
+CUT_DOT_PT = 1.0  # the three ellipsis dots on the axis line, in the gap
+CUT_DOT_PITCH_MM = 0.6  # centre to centre: an open ellipsis, clear of both axis ends
+CUT_TINT = 0.25  # share of the bar colour in a bar's pale stretch across the gap
+
+# Radar
+RADAR_HOLE = 0.15  # centre disc, which carries the centre value
+RADAR_LW = 1.6  # outline of the subject
+RADAR_BAND = 0.22  # interval band of the subject
+RADAR_BAND_OTHER = 0.1
+RADAR_FILL = 0.06  # inside the subject's outline
+RADAR_MARKER = 4.6
 
 # Layout (mm). These are the rhythm that makes two figures look like siblings.
 MARGIN = 2.0  # ink to page edge (exact top and bottom; sides may be MARGIN_MIN..MARGIN_MAX)
@@ -117,8 +134,8 @@ DOT_CLEAR = 1.25  # half-width of the dot-free strip down the middle of a bar, r
 BAR_SPACE = 1.4  # between bars of a group
 GROUP_SPACE = 2.4  # minimum between groups
 HBAR_H = 2.2  # horizontal bar height
-HBAR_PITCH = 4.6  # row pitch of horizontal bars (bar plus interval rail)
-RAIL_DROP = 0.9  # interval rail below its horizontal bar
+HBAR_PITCH = 5.0  # row pitch of horizontal bars (bar plus interval rail)
+RAIL_DROP = 1.15  # interval rail below its horizontal bar
 TEXT_CLEAR = 0.6  # minimum horizontal space between two texts
 ROW_PITCH = 4.0  # forest row pitch
 BOX_W = 3.0

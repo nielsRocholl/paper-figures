@@ -7,12 +7,13 @@ from matplotlib.axes import Axes
 from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
 
 from figkit import tokens as T
+from figkit.bars import whisker
 from figkit.text import interval, num
 
 
 def forest(ax: Axes, labels: list, est, lo, hi, s, xlim: tuple, ticks: list, null: float = 0.0, log: bool = False,
            fmt: str = "{:.1f}", header: str = "") -> None:
-    """Rows top to bottom as given (sort first). Filled marker: interval excludes `null`; open: includes it.
+    """Rows top to bottom as given (sort first), intervals as bars.whisker. Filled marker: interval excludes `null`; open: includes it.
     log=True for ratios (null=1). Plot height should be len(labels) * ROW_PITCH."""
     n = len(labels)
     assert len(est) == len(lo) == len(hi) == n, f"est {len(est)}, lo {len(lo)}, hi {len(hi)} vs expected {n}"
@@ -30,7 +31,7 @@ def forest(ax: Axes, labels: list, est, lo, hi, s, xlim: tuple, ticks: list, nul
     right = dict(xycoords=("axes fraction", "data"), textcoords="offset points", ha="left", va="center", fontsize=T.PT_NOTE, color=T.INK2, annotation_clip=False)
     for i, (e, a, b) in enumerate(zip(est, lo, hi)):
         clear = a > null or b < null
-        ax.plot([a, b], [i, i], color=s.color, lw=T.LW_FOREST, zorder=2)
+        whisker(ax, i, a, b, color=s.line or s.color, horizontal=True, z=2)
         ax.plot([e], [i], ls="none", marker="o", ms=T.MARKER_PT, mew=0.7, mec=s.color, mfc=s.color if clear else "white", zorder=3)
         ax.annotate(interval(e, a, b, fmt, signed=not log), (1, i), xytext=(4, 0), **right)
     if header:

@@ -15,6 +15,7 @@ from matplotlib.transforms import Bbox
 from figkit import tokens as T
 from figkit.audit import check_pdf_fonts, check_texts, drawn_texts
 from figkit.color import simulate
+from figkit.zoom import check_hidden
 
 
 @dataclass
@@ -58,9 +59,10 @@ def _proof(png: Path, out: Path) -> None:
     plt.imsave(out, np.concatenate([img, gap, simulate(img, "grey"), gap, simulate(img, "deutan")]))
 
 
-def _caption_md(c: Caption) -> str:
+def _caption_md(c: Caption, notes: list) -> str:
     panels = " ".join(f"**{k}**, {v.rstrip('.')}." for k, v in c.panels.items())
     parts = [f"**{c.claim.rstrip('.')}.**", panels, f"n: {c.n.rstrip('.')}.", f"Uncertainty: {c.uncertainty.rstrip('.')}.", f"Test: {c.test.rstrip('.')}.", c.notes]
+    parts += notes
     return " ".join(p for p in parts if p) + "\n"
 
 
@@ -69,6 +71,8 @@ def save(fig: Figure, out_dir: str, name: str, caption: Caption) -> dict:
         assert getattr(caption, field).strip(), f"caption.{field} is empty; reviewers will ask, state it"
     assert sorted(caption.panels) == sorted(fig.letters), f"caption panels {sorted(caption.panels)} vs letters drawn {sorted(fig.letters)}"
     _localise(fig)
+    bad = check_hidden(fig)
+    assert not bad, f"{name}: " + "; ".join(bad)
     bad = check_texts(fig)
     assert not bad, f"{name}: {len(bad)} text problems:\n  " + "\n  ".join(bad[:20])
     out = Path(out_dir)
@@ -81,6 +85,6 @@ def save(fig: Figure, out_dir: str, name: str, caption: Caption) -> dict:
     assert not bad, "; ".join(bad)
     paths["proof"], paths["caption"] = out / f"{name}_proof.png", out / f"{name}_caption.md"
     _proof(paths["png"], paths["proof"])
-    paths["caption"].write_text(_caption_md(caption))
+    paths["caption"].write_text(_caption_md(caption, getattr(fig, "fk_notes", [])))
     plt.close(fig)
     return {k: str(v) for k, v in paths.items()} | {"width_mm": round(crop.width / T.MM, 1), "height_mm": round(crop.height / T.MM, 1)}

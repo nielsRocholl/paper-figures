@@ -8,15 +8,14 @@ from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 from matplotlib.patches import Rectangle
 from matplotlib.ticker import FixedLocator, FuncFormatter
-from matplotlib.transforms import ScaledTranslation
 
 from figkit import tokens as T
 from figkit.layout import page, text_at, text_mm
-from figkit.text import halo, num
+from figkit.text import num
 
 
-def scale(ax: Axes, axis: str, lim: tuple, step: float, fmt: str = "{:.0f}", grid: bool = True, broken: bool = False) -> None:
-    """Fixed limits, ticks and format. `broken` marks a truncated position axis (never use on bars or areas)."""
+def scale(ax: Axes, axis: str, lim: tuple, step: float, fmt: str = "{:.0f}", grid: bool = True) -> None:
+    """Fixed limits, ticks and format. Scores in a narrow band: use zoom.zoomed or zoom.cut, which mark what is left out."""
     assert axis in ("x", "y"), f"axis {axis!r} vs expected 'x' or 'y'"
     ticks = np.arange(lim[0], lim[1] + step / 2, step)
     a = ax.xaxis if axis == "x" else ax.yaxis
@@ -25,13 +24,6 @@ def scale(ax: Axes, axis: str, lim: tuple, step: float, fmt: str = "{:.0f}", gri
     a.set_major_formatter(FuncFormatter(lambda v, _: num(v, fmt)))
     if grid:
         a.grid(True)
-    if broken:
-        for d in (-1.0, 1.0):
-            u, v = np.array([-2.0, 2.0]) / 72, (np.array([-1.2, 1.2]) + d + 3) / 72
-            if axis == "x":
-                u, v = v, u
-            ax.plot(u, v, transform=ax.figure.dpi_scale_trans + ScaledTranslation(0, 0, ax.transAxes), color=T.INK2, lw=T.LW_SPINE,
-                    clip_on=False, path_effects=halo(T.LW_SPINE + 1.6), zorder=6)
 
 
 def hide(ax: Axes, axis: str) -> None:
