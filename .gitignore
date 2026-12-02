@@ -4,3 +4,4 @@ examples/gallery/*.pdf
 examples/gallery/*.svg
 examples/papers/*
 !examples/papers/.gitkeep
+.DS_Store
