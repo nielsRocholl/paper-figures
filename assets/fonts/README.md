@@ -1,0 +1,1 @@
+NimbusSans-{Regular,Bold,Italic,BoldItalic}.ttf, bundled so every machine renders identically. (URW)++ base35, unmodified, from github.com/ArtifexSoftware/urw-base35-fonts. AGPL-3.0 with font-embedding exception: see `LICENSE` and `COPYING` here. The licence covers the fonts only.
