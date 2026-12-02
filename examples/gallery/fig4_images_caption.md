@@ -1,0 +1,1 @@
+**Errors of ours are boundary shifts, while the baseline loses the lesion in hard cases.** **a**, case at the median DSC. **b**, case at the 5th percentile DSC. n: 2 patients, chosen by DSC percentile. Uncertainty: none, single cases. Test: none. Axial CT, abdomen window (W 400, L 40). Solid amber, reference; violet, ours; dashed cyan, baseline A. Synthetic phantom.

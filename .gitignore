@@ -1,0 +1,6 @@
+__pycache__/
+examples/gallery/*_proof.png
+examples/gallery/*.pdf
+examples/gallery/*.svg
+examples/papers/*
+!examples/papers/.gitkeep
