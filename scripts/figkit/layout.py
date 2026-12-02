@@ -5,6 +5,7 @@ from __future__ import annotations
 import matplotlib.pyplot as plt
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
+from matplotlib.patches import Rectangle
 from matplotlib.text import Text
 
 from figkit import theme
@@ -82,6 +83,16 @@ def heading(fig: Figure, left: float, top: float, letter: str = "", title: str =
         text_at(fig, x, base, title, T.PT_HEAD)
     if sub:
         text_at(fig, x, base + T.LINE, sub, T.PT_NOTE, color=T.INK2)
+
+
+def band(fig: Figure, top: float, title: str, sub: str = "") -> None:
+    """Soft header across the page over a block of rows shared by all panels; it lies over their gridlines."""
+    W, H = page(fig)
+    fig.add_artist(Rectangle((T.MARGIN / W, 1 - (top + T.GROUP_BAND) / H), (W - 2 * T.MARGIN) / W, T.GROUP_BAND / H,
+                             transform=fig.transFigure, color=T.FAINT, lw=0, zorder=1))
+    y, x = top + T.GROUP_BAND / 2, T.MARGIN + T.LABEL_SPACE
+    text_at(fig, x, y, title, T.PT_HEAD, va="center", zorder=3)
+    text_at(fig, x + text_mm(fig, title, T.PT_HEAD) + T.LEGEND_SPACE, y, sub, T.PT_NOTE, va="center", color=T.INK2, zorder=3)
 
 
 def panel(fig: Figure, cell: tuple, top: float, height: float, letter: str = "", title: str = "", sub: str = "",

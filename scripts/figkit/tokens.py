@@ -22,6 +22,7 @@ TRACK = "#E4E1DA"  # empty bar track, histograms
 
 ACCENT = "#4F46C5"  # the subject of the claim ("ours")
 ACCENT_MID = "#A5A1E6"  # variant / ablation of the subject
+FALSE = "#B8432F"  # drawn mistakes (false positives) beside what was found: never a series
 
 
 @dataclass(frozen=True)
@@ -138,6 +139,9 @@ HBAR_PITCH = 5.0  # row pitch of horizontal bars (bar plus interval rail)
 RAIL_DROP = 1.15  # interval rail below its horizontal bar
 TEXT_CLEAR = 0.6  # minimum horizontal space between two texts
 ROW_PITCH = 4.0  # forest row pitch
+DIVERGE_SEAM = 0.4  # white seam at the shared zero of diverging bars
+GROUP_BAND = 4.4  # soft header band over a block of rows
+GROUP_PAD = 0.8  # band to its first row slot, and last row slot to the next band
 BOX_W = 3.0
 BOX_SPACE = 0.8  # between box+dots units of a group
 CELL_MM = 11.0  # matrix cell: a ten-letter column name fits

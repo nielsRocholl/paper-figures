@@ -118,3 +118,27 @@ def stacked(ax: Axes, rows: list, counts: np.ndarray, series: list, min_label_mm
     ax.set_yticks(range(R), rows)
     ax.tick_params(axis="y", length=0, labelcolor=T.INK)
     ax.spines["left"].set_visible(False)
+
+
+def diverging(ax: Axes, y, wrong, found, total, colors: list, strong: list, label_mm: float = 5.5) -> None:
+    """Counts per row from one shared zero: found on a track of all `total` true items to the right, wrong ones in T.FALSE to the
+    left, both as shares of that row's total, the wrong count at its tip. Set ylim first (rows sit at `y`); sets xlim, axis off.
+    `label_mm` is kept free left of the longest wrong bar for its count. Counts are tallies: put intervals on the rates beside it."""
+    y, wrong, found, total = (np.asarray(v, float) for v in (y, wrong, found, total))
+    n = len(y)
+    assert wrong.shape == found.shape == total.shape == (n,) and len(colors) == len(strong) == n, f"rows {n} vs wrong {wrong.shape}, found {found.shape}, total {total.shape}"
+    assert (total > 0).all() and (found <= total).all(), f"found {found} vs expected at most total {total} > 0"
+    width = ax.get_window_extent().width / ax.figure.dpi / T.MM
+    reach = (wrong / total).max()
+    span = (1 + reach) / (1 - label_mm / width)
+    ax.set_xlim(1 - span, 1)
+    ux, uy = mm_per_unit(ax)
+    h, seam = T.HBAR_H * 1.5 / uy, T.DIVERGE_SEAM / ux
+    for i in range(n):
+        low, w = y[i] - h / 2, wrong[i] / total[i]
+        ax.add_patch(Rectangle((0, low), 1, h, color=T.TRACK, lw=0, zorder=1, clip_on=False))
+        ax.add_patch(Rectangle((0, low), found[i] / total[i], h, color=colors[i], lw=0, zorder=2, clip_on=False))
+        ax.add_patch(Rectangle((-seam - w, low), w, h, color=T.FALSE, lw=0, zorder=2))
+        ax.annotate(num(wrong[i], "{:,.0f}"), (-seam - w, y[i]), xytext=(-T.LABEL_SPACE / T.PT_MM, 0), textcoords="offset points",
+                    ha="right", va="center", fontsize=T.PT_BODY, color=T.INK, fontweight="bold" if strong[i] else "normal", annotation_clip=False)
+    ax.axis("off")

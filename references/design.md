@@ -9,6 +9,7 @@ Values live in `scripts/figkit/tokens.py`; if this page disagrees, tokens win.
 | Variant or ablation of subject | indigo tint, dashed | `T.ours_variant` |
 | Comparators (max 3) | warm greys; square, diamond, triangle | `T.comparator(name, i)` |
 | Classes without a subject (max 5) | blue, brick, light green, purple, ochre | `T.category(name, i)` |
+| Drawn mistakes (false positives) beside found ones | brick `#B8432F`, set apart by side and count | `T.FALSE` |
 | Magnitude | warm grey ramp | `color.SEQUENTIAL` |
 | Signed around zero | indigo to amber | `color.DIVERGING` |
 | On greyscale images | reference amber, ours violet, others cyan/white dashed | `T.OVERLAY` |

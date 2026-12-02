@@ -12,6 +12,7 @@
 | Ratios (HR, OR, RR) | forest, log axis | `forest.forest(log=True, null=1)` | events and n per row (in label) |
 | Effect of a condition (noise, size, dose) | points with intervals | `lines.points` | dodge; ordinal x labelled |
 | Continuous trend, training curve | curve + band | `lines.curve` | band definition; seeds ≥3 |
+| Found and false counts per method, with their rates | diverging bars + dot rows under group bands | `bars.diverging`, `forest.dots`, `layout.band` | one scale per group, false count, rate CIs (fig7); paired differences below with `forest.forest(y=...)` |
 | Discrimination | ROC or PR | `lines.curve`, `operating_point`, `reference` | CI band, AUC (CI), chance or prevalence line |
 | Calibration | points + identity | `lines.points`, `reference("identity")` | bin counts |
 | Detection across thresholds | FROC | `lines.curve` | FP per scan on log x |

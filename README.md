@@ -19,5 +19,6 @@ Needs Python 3.9+ with matplotlib and numpy. Then ask Claude for a figure, or ty
 ![Image panels](examples/gallery/fig4_images.png)
 ![Close scores: broken and zoomed axes](examples/gallery/fig5_narrow_band.png)
 ![Radar with paired differences](examples/gallery/fig6_radar.png)
+![Grouped method rows: found, false and rates](examples/gallery/fig7_rows.png)
 
 Start at [SKILL.md](SKILL.md).
