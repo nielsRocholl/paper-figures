@@ -33,7 +33,24 @@ Nimbus Sans (Helvetica shapes). Sentence case. Bold only for panel letters and t
 | `onehalf` | 136 | 2–3 |
 | `double` | 183 | 3–4; image grids up to 6 |
 
-Max height 170 mm. Prefer short and wide. Place with `layout.columns` + `layout.panel`; same `head` for all panels of a row.
+Max height 170 mm. Place with `layout.columns` + `layout.panel`; same `head` for all panels of a row.
+
+## Size: no bigger than needed
+Authors fight page limits. Space is earned by information, not importance.
+
+| Content | Width |
+|---|---|
+| one simple panel: bars up to about 3 series × 3 groups, one curve or point plot, a short forest | `single` |
+| two simple panels | `single` stacked, or `onehalf` if the venue has it |
+| dense or fine-grained: several factors, many categories or rows with value columns, 3+ panels read together, image grids | `onehalf` or `double` |
+
+- Try the narrowest width first. Widen only when the audit fails or detail the claim needs gets lost.
+- Height follows content: rows × pitch; plots at the low end of their range. No empty bands, no stretching to fill a column.
+- Save space by removing: panels that do not serve the claim (supplement), repeated axis labels and legends (share them), a panel that restates another.
+- A handful of numbers is a sentence or a table, not a figure.
+- Never by smaller fonts, thinner lines, tighter rhythm or scaling.
+- Gallery figures are multi-panel demos at `double`: copy the block, not the width.
+- Wider than `single`? Tell the user why.
 
 ## Rhythm (mm)
 | Gap | mm |
@@ -55,7 +72,7 @@ Max height 170 mm. Prefer short and wide. Place with `layout.columns` + `layout.
 
 ## Proportions (plot area)
 - ROC, PR, calibration, agreement: square, equal limits.
-- Lines and bars: about 4:3; height 30–40 mm. Same height across a row.
+- Lines and bars: about 4:3; height 30–40 mm, 30 unless detail needs more. Same height across a row.
 - Rows (forest, horizontal bars): rows × pitch, never stretched.
 
 ## Anatomy

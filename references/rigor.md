@@ -32,6 +32,7 @@ Run before handing over. Report each failed item to the user; do not paper over 
 
 ## Production
 - [ ] Vector PDF, fonts editable (Type 42), column width, scale 1.0.
+- [ ] No bigger than needed: would it hold one column narrower or shorter? ([design.md](design.md), Size)
 - [ ] Greyscale and deuteranopia proof readable.
 - [ ] Every number in the figure traces to a results file; script reruns.
 - [ ] Remind the user of any flow diagram the reporting guideline requires (STARD, CONSORT, STROBE, CLAIM); drawn outside this skill.

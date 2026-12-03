@@ -14,15 +14,17 @@ Scope: figures that show data (plots and image panels). Method, pipeline and arc
 2. **Check the data** against the claim: independent unit, n, pairing, variability. Missing facts: ask or compute, never invent.
 3. **Pick plot** per panel: [references/plots.md](references/plots.md).
 4. **Look at the closest gallery figure**: [examples/README.md](examples/README.md).
-5. **Build** with `scripts/figkit`, following [references/design.md](references/design.md). Venue: [references/venues.md](references/venues.md).
-6. **Save** with `figkit.export.save`; fix every audit error in the layout, never by editing the audit.
-7. **Look** at the PNG and `_proof.png` (greyscale, deuteranopia). Run the skim test below. Iterate until clean.
-8. **Check** [references/rigor.md](references/rigor.md), then hand over PDF, caption and anything still missing.
+5. **Size** it: the smallest width and height that hold the content ([design.md](references/design.md), Size).
+6. **Build** with `scripts/figkit`, following [references/design.md](references/design.md). Venue: [references/venues.md](references/venues.md).
+7. **Save** with `figkit.export.save`; fix every audit error in the layout, never by editing the audit.
+8. **Look** at the PNG and `_proof.png` (greyscale, deuteranopia). Run the skim test below. Iterate until clean.
+9. **Check** [references/rigor.md](references/rigor.md), then hand over PDF, caption and anything still missing.
 
 ## Non-negotiables (what makes it one design language)
 - Import figkit. No hand-set rcParams, hex colours, font sizes, `tight_layout`, `constrained_layout`, `bbox_inches="tight"` or seaborn themes.
 - A new number or colour goes into `figkit/tokens.py` first; a new mark type goes into figkit with the same tokens.
 - Page width is a column width; include at scale 1.0. Never rescale in LaTeX or Word.
+- Paper space is scarce: no figure bigger than its content needs. Simple figure = small figure; only dense, fine-grained or multi-factor data earns a wide or tall one.
 - One method = one `Series` (colour, marker, dash) in every figure of a paper. Define them once per paper.
 - Every estimate shows its interval; every figure states n.
 - Close scores stay visible: 92 against 95 never sits on a plain 0 to 100 axis. Break or zoom and mark it ([design.md](references/design.md), Narrow bands). `save` refuses hidden differences.
