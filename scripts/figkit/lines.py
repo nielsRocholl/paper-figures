@@ -29,6 +29,18 @@ def points(ax: Axes, x, y, lo, hi, s, k: int = 0, n: int = 1, join: bool = True)
     watch(ax, "y", y)
 
 
+def fine(ax: Axes, x, y, lo, hi, s, k: int = 0, n: int = 1) -> None:
+    """Series k of n in a small multiple: thin joined points, each interval a capless line, series shifted sideways by a hair.
+    For panels under about 25 mm, where bands pile into one another and the full dodge of `points` reads as another x."""
+    tr = ax.transData + ScaledTranslation((k - (n - 1) / 2) * T.FINE_DODGE_PT / 72, 0, ax.figure.dpi_scale_trans)
+    color = s.line or s.color
+    ax.vlines(x, lo, hi, color=color, lw=T.FINE_WHISKER, transform=tr, zorder=2.5)
+    ax.plot(x, y, color=color, lw=T.FINE_LW_STRONG if s.strong else T.FINE_LW, ls=s.dash or "-", transform=tr, zorder=3)
+    ms = T.FINE_MARKER_PT * T.FINE_MARKER_SCALE.get(s.marker, 1.0)
+    ax.plot(x, y, transform=tr, zorder=3.5, clip_on=False, **{**_marker(s), "ms": ms, "mec": color, "mew": 0.3})
+    watch(ax, "y", y)
+
+
 def curve(ax: Axes, x, y, lo, hi, s, step: bool = False) -> None:
     """Continuous curve with its interval as an edgeless band."""
     ax.fill_between(x, lo, hi, color=s.color, alpha=T.BAND_ALPHA, lw=0, step="post" if step else None, zorder=2)

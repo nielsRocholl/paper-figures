@@ -1,4 +1,4 @@
-"""Save = audit, then PDF + SVG + PNG + proof sheet + caption. A figure without its caption facts does not save."""
+"""Save = audit, then PDF + SVG + PNG + caption (colour proof sheet only on request). A figure without its caption facts does not save."""
 
 from __future__ import annotations
 
@@ -66,7 +66,7 @@ def _caption_md(c: Caption, notes: list) -> str:
     return " ".join(p for p in parts if p) + "\n"
 
 
-def save(fig: Figure, out_dir: str, name: str, caption: Caption) -> dict:
+def save(fig: Figure, out_dir: str, name: str, caption: Caption, proof: bool = False) -> dict:
     for field in ("claim", "n", "uncertainty", "test"):
         assert getattr(caption, field).strip(), f"caption.{field} is empty; reviewers will ask, state it"
     assert sorted(caption.panels) == sorted(fig.letters), f"caption panels {sorted(caption.panels)} vs letters drawn {sorted(fig.letters)}"
@@ -83,8 +83,10 @@ def save(fig: Figure, out_dir: str, name: str, caption: Caption) -> dict:
         fig.savefig(p, dpi=T.PNG_DPI, bbox_inches=crop)
     bad = check_pdf_fonts(paths["pdf"])
     assert not bad, "; ".join(bad)
-    paths["proof"], paths["caption"] = out / f"{name}_proof.png", out / f"{name}_caption.md"
-    _proof(paths["png"], paths["proof"])
+    paths["caption"] = out / f"{name}_caption.md"
+    if proof:  # PNG, greyscale and deuteranopia stacked
+        paths["proof"] = out / f"{name}_proof.png"
+        _proof(paths["png"], paths["proof"])
     paths["caption"].write_text(_caption_md(caption, getattr(fig, "fk_notes", [])))
     plt.close(fig)
     return {k: str(v) for k, v in paths.items()} | {"width_mm": round(crop.width / T.MM, 1), "height_mm": round(crop.height / T.MM, 1)}

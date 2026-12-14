@@ -23,6 +23,7 @@ TRACK = "#E4E1DA"  # empty bar track, histograms
 ACCENT = "#4F46C5"  # the subject of the claim ("ours")
 ACCENT_MID = "#A5A1E6"  # variant / ablation of the subject
 FALSE = "#B8432F"  # drawn mistakes (false positives) beside what was found: never a series
+FALSE_SOFT = "#DE9A8B"  # the milder class of mistake, stacked after FALSE
 
 
 @dataclass(frozen=True)
@@ -101,6 +102,14 @@ TICK_LEN = 2.0
 TICK_PAD = 1.6
 LABEL_PAD = 2.5
 DODGE_PT = 6.0  # centre to centre of dodged series: clear air between neighbouring markers and caps
+
+# Small multiples (panels under about 25 mm): the same marks drawn finer
+FINE_LW = 0.65  # joined line
+FINE_LW_STRONG = 0.9  # the subject's joined line: it leads by weight as well as colour
+FINE_MARKER_PT = 2.3  # circle; other shapes scaled to look no heavier than it
+FINE_MARKER_SCALE = {"s": 0.86, "D": 0.82, "^": 1.0}
+FINE_WHISKER = 0.5  # capless interval line in the series colour
+FINE_DODGE_PT = 1.8  # centre to centre of series: intervals stay apart, no point reads as another x
 
 # Narrow bands: cut axes. One cut mark (white gap, three dots on the axis line), same size on every figure
 MIN_DIFF_MM = 2.0  # compared estimates closer than this on paper look equal: the save refuses

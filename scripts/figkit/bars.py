@@ -120,10 +120,59 @@ def stacked(ax: Axes, rows: list, counts: np.ndarray, series: list, min_label_mm
     ax.spines["left"].set_visible(False)
 
 
-def diverging(ax: Axes, y, wrong, found, total, colors: list, strong: list, label_mm: float = 5.5) -> None:
+def vstacked(ax: Axes, x, parts, colors: list, lo=None, hi=None) -> None:
+    """One vertical bar per x on a 0-100% track: parts (bars, k) in percent stack from zero in `colors`; lo..hi, if given, is the
+    interval of the first boundary and sits on the bar there. For shares followed across an ordered condition. Set limits first."""
+    x, parts = np.asarray(x, float), np.asarray(parts, float)
+    n = len(x)
+    assert parts.shape == (n, len(colors)), f"bars {n} vs parts {parts.shape} for {len(colors)} colours"
+    assert (lo is None) == (hi is None) and (lo is None or len(lo) == len(hi) == n), f"bars {n} vs lo {lo}, hi {hi}: expected both or neither"
+    assert (parts >= 0).all() and parts.sum(1).max() <= 100 + 1e-9, f"parts {parts.tolist()} vs expected shares summing to at most 100"
+    w = T.BAR_W / mm_per_unit(ax)[0]
+    for i in range(n):
+        ax.add_patch(Rectangle((x[i] - w / 2, 0), w, 100, color=T.TRACK, lw=0, zorder=1))
+        low = 0.0
+        for v, color in zip(parts[i], colors):
+            ax.add_patch(Rectangle((x[i] - w / 2, low), w, v, color=color, lw=0, zorder=2))
+            low += v
+        if lo is not None:
+            drawn = len(ax.lines)
+            whisker(ax, x[i], lo[i], hi[i])
+            for line in ax.lines[drawn:]:
+                line.set_clip_on(False)  # caps at 0 and 100 stay whole
+
+
+def filled(ax: Axes, y, parts, colors: list, lo=None, hi=None, labels: list | None = None) -> None:
+    """One bar per row on a 0-100% track: parts (rows, k) in percent stack from zero in `colors`; lo..hi, if given, is the interval of
+    one boundary, usually the total, and sits on the bar there; `labels` stand right of the track. For shares read one row at a time
+    (how full, and of what); where rows compete use hbars. Without lo/hi the interval of the estimate belongs in a panel beside it
+    (forest.dots). Set ylim first (rows sit at `y`); sets xlim, axis off."""
+    y, parts = np.asarray(y, float), np.asarray(parts, float)
+    n = len(y)
+    labels = [""] * n if labels is None else labels
+    assert parts.shape == (n, len(colors)) and len(labels) == n, f"rows {n} vs parts {parts.shape}, labels {len(labels)}"
+    assert (lo is None) == (hi is None) and (lo is None or len(lo) == len(hi) == n), f"rows {n} vs lo {lo}, hi {hi}: expected both or neither"
+    assert (parts >= 0).all() and parts.sum(1).max() <= 100 + 1e-9, f"parts {parts.tolist()} vs expected shares summing to at most 100"
+    ax.set_xlim(0, 100)
+    h = T.HBAR_H / mm_per_unit(ax)[1]
+    for i in range(n):
+        ax.add_patch(Rectangle((0, y[i] - h / 2), 100, h, color=T.TRACK, lw=0, zorder=1))
+        left = 0.0
+        for v, color in zip(parts[i], colors):
+            ax.add_patch(Rectangle((left, y[i] - h / 2), v, h, color=color, lw=0, zorder=2))
+            left += v
+        if lo is not None:
+            whisker(ax, y[i], lo[i], hi[i], horizontal=True)
+        ax.annotate(labels[i], (100, y[i]), xytext=(T.LABEL_SPACE / T.PT_MM + 2, 0), textcoords="offset points", ha="left", va="center",
+                    fontsize=T.PT_BODY, color=T.INK, annotation_clip=False)
+    ax.axis("off")
+
+
+def diverging(ax: Axes, y, wrong, found, total, colors: list, strong: list, label_mm: float = 5.5, bar_mm: float = T.HBAR_H * 1.5) -> None:
     """Counts per row from one shared zero: found on a track of all `total` true items to the right, wrong ones in T.FALSE to the
     left, both as shares of that row's total, the wrong count at its tip. Set ylim first (rows sit at `y`); sets xlim, axis off.
-    `label_mm` is kept free left of the longest wrong bar for its count. Counts are tallies: put intervals on the rates beside it."""
+    `label_mm` is kept free left of the longest wrong bar for its count; `bar_mm` is the bar height (T.HBAR_H for a compact figure whose
+    counts all sit outside the bars). Counts are tallies: put intervals on the rates beside it."""
     y, wrong, found, total = (np.asarray(v, float) for v in (y, wrong, found, total))
     n = len(y)
     assert wrong.shape == found.shape == total.shape == (n,) and len(colors) == len(strong) == n, f"rows {n} vs wrong {wrong.shape}, found {found.shape}, total {total.shape}"
@@ -133,7 +182,7 @@ def diverging(ax: Axes, y, wrong, found, total, colors: list, strong: list, labe
     span = (1 + reach) / (1 - label_mm / width)
     ax.set_xlim(1 - span, 1)
     ux, uy = mm_per_unit(ax)
-    h, seam = T.HBAR_H * 1.5 / uy, T.DIVERGE_SEAM / ux
+    h, seam = bar_mm / uy, T.DIVERGE_SEAM / ux
     for i in range(n):
         low, w = y[i] - h / 2, wrong[i] / total[i]
         ax.add_patch(Rectangle((0, low), 1, h, color=T.TRACK, lw=0, zorder=1, clip_on=False))

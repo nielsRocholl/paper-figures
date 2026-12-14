@@ -78,6 +78,7 @@ Authors fight page limits. Space is earned by information, not importance.
 ## Anatomy
 - Spines left and bottom, 0.5 pt, light. Grid only along the value axis being read.
 - Data lines 1.1 pt, markers 3.2 pt, per-unit dots 1.4 pt (1.3 pt on bars) and faint.
+- Small multiples (panels under about 25 mm) with several series: `lines.fine` (0.65 pt line, 2.3 pt marker, capless 0.5 pt intervals, no bands) and `axis.legend(kind="fine")`.
 - Intervals are one fine glyph everywhere (`bars.whisker`: bars, rail, points, crosses, forest): 0.65 pt line, 2.8 pt caps, 0.3 pt white edge per side. Near-black on bars and rails; series colour on points, crosses and forest. On bars they sit on top and dots keep out of the strip around them. Box whiskers belong to the box: 0.7 pt, no caps.
 - Bars: flat, no outline, start at zero. Cut or zoomed scales: see Narrow bands.
 - Ticks: 4–6, round numbers; percent every 20. Shared quantity = shared limits.

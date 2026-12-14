@@ -17,7 +17,7 @@ Scope: figures that show data (plots and image panels). Method, pipeline and arc
 5. **Size** it: the smallest width and height that hold the content ([design.md](references/design.md), Size).
 6. **Build** with `scripts/figkit`, following [references/design.md](references/design.md). Venue: [references/venues.md](references/venues.md).
 7. **Save** with `figkit.export.save`; fix every audit error in the layout, never by editing the audit.
-8. **Look** at the PNG and `_proof.png` (greyscale, deuteranopia). Run the skim test below. Iterate until clean.
+8. **Look** at the PNG. Run the skim test below. Iterate until clean. Colour variants only when the user asks (`save(..., proof=True)` writes greyscale and deuteranopia).
 9. **Check** [references/rigor.md](references/rigor.md), then hand over PDF, caption and anything still missing.
 
 ## Non-negotiables (what makes it one design language)
