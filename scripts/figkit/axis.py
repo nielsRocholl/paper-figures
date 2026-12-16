@@ -34,8 +34,9 @@ def hide(ax: Axes, axis: str, keep_labels: bool = False) -> None:
 
 
 def legend(fig: Figure, series: list, left: float, top: float, kind: str = "bar", stack: bool = False) -> float:
-    """Swatch + name per series at (left, top) mm; returns the right edge. Prefer text.end_labels for lines. 'fine' matches lines.fine."""
-    assert kind in ("bar", "line", "marker", "fine"), f"kind {kind!r} vs expected bar, line, marker or fine"
+    """Swatch + name per series at (left, top) mm; returns the right edge. Prefer text.end_labels for lines. 'fine' matches lines.fine,
+    'hatch' the out-of-reach track of bars.diverging (ceil=), hatched in the series colour."""
+    assert kind in ("bar", "line", "marker", "fine", "hatch"), f"kind {kind!r} vs expected bar, line, marker, fine or hatch"
     ms = T.FINE_MARKER_PT if kind == "fine" else T.MARKER_PT
     W, H = page(fig)
     sw = T.SWATCH_LINE if kind in ("line", "fine") else T.SWATCH
@@ -44,6 +45,8 @@ def legend(fig: Figure, series: list, left: float, top: float, kind: str = "bar"
         lw = (T.FINE_LW_STRONG if s.strong else T.FINE_LW) if kind == "fine" else T.LW_DATA
         if kind == "bar":
             fig.add_artist(Rectangle((x / W, 1 - (y + sw / 2) / H), sw / W, sw / H, transform=fig.transFigure, color=s.color, lw=0))
+        elif kind == "hatch":
+            fig.add_artist(Rectangle((x / W, 1 - (y + sw / 2) / H), sw / W, sw / H, transform=fig.transFigure, fc=T.TRACK, ec=s.color, hatch=T.HATCH, lw=0))
         else:
             if kind != "marker":
                 fig.add_artist(Line2D([x / W, (x + sw) / W], [1 - y / H] * 2, transform=fig.transFigure, color=s.line or s.color, lw=lw, ls=s.dash or "-"))

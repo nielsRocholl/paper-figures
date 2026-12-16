@@ -168,15 +168,18 @@ def filled(ax: Axes, y, parts, colors: list, lo=None, hi=None, labels: list | No
     ax.axis("off")
 
 
-def diverging(ax: Axes, y, wrong, found, total, colors: list, strong: list, label_mm: float = 5.5, bar_mm: float = T.HBAR_H * 1.5) -> None:
+def diverging(ax: Axes, y, wrong, found, total, colors: list, strong: list, label_mm: float = 5.5, bar_mm: float = T.HBAR_H * 1.5, ceil=None) -> None:
     """Counts per row from one shared zero: found on a track of all `total` true items to the right, wrong ones in T.FALSE to the
     left, both as shares of that row's total, the wrong count at its tip. Set ylim first (rows sit at `y`); sets xlim, axis off.
     `label_mm` is kept free left of the longest wrong bar for its count; `bar_mm` is the bar height (T.HBAR_H for a compact figure whose
-    counts all sit outside the bars). Counts are tallies: put intervals on the rates beside it."""
+    counts all sit outside the bars). Counts are tallies: put intervals on the rates beside it. `ceil` (counts, one per row, found <= ceil <= total):
+    the most that could be found; the track past it is hatched (out of reach) behind a seam-wide gap, so the plain track left is what was missed within reach."""
     y, wrong, found, total = (np.asarray(v, float) for v in (y, wrong, found, total))
     n = len(y)
     assert wrong.shape == found.shape == total.shape == (n,) and len(colors) == len(strong) == n, f"rows {n} vs wrong {wrong.shape}, found {found.shape}, total {total.shape}"
     assert (total > 0).all() and (found <= total).all(), f"found {found} vs expected at most total {total} > 0"
+    ceil = None if ceil is None else np.asarray(ceil, float)
+    assert ceil is None or (ceil.shape == (n,) and (found <= ceil).all() and (ceil <= total).all()), f"ceil {ceil} vs found {found} to total {total}"
     width = ax.get_window_extent().width / ax.figure.dpi / T.MM
     reach = (wrong / total).max()
     span = (1 + reach) / (1 - label_mm / width)
@@ -188,6 +191,11 @@ def diverging(ax: Axes, y, wrong, found, total, colors: list, strong: list, labe
         ax.add_patch(Rectangle((0, low), 1, h, color=T.TRACK, lw=0, zorder=1, clip_on=False))
         ax.add_patch(Rectangle((0, low), found[i] / total[i], h, color=colors[i], lw=0, zorder=2, clip_on=False))
         ax.add_patch(Rectangle((-seam - w, low), w, h, color=T.FALSE, lw=0, zorder=2))
+        if ceil is not None:
+            c = ceil[i] / total[i]
+            ax.add_patch(Rectangle((c, low), 1 - c, h, fc=T.TRACK, ec=T.INK3, hatch=T.HATCH, lw=0, zorder=1.5, clip_on=False))
+            if c < 1:  # the zero seam's gap before the hatch, so a found bar that reaches the ceiling still shows where it stops
+                ax.add_patch(Rectangle((c, low), seam, h, color=T.BG, lw=0, zorder=2.5, clip_on=False))
         ax.annotate(num(wrong[i], "{:,.0f}"), (-seam - w, y[i]), xytext=(-T.LABEL_SPACE / T.PT_MM, 0), textcoords="offset points",
                     ha="right", va="center", fontsize=T.PT_BODY, color=T.INK, fontweight="bold" if strong[i] else "normal", annotation_clip=False)
     ax.axis("off")

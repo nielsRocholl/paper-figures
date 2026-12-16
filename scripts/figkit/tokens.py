@@ -145,6 +145,7 @@ BAR_SPACE = 1.4  # between bars of a group
 GROUP_SPACE = 2.4  # minimum between groups
 HBAR_H = 2.2  # horizontal bar height
 HBAR_PITCH = 5.0  # row pitch of horizontal bars (bar plus interval rail)
+HATCH = "//////"  # out of reach: the track past a ceiling (bars.diverging ceil=), drawn in INK3 on TRACK
 RAIL_DROP = 1.15  # interval rail below its horizontal bar
 TEXT_CLEAR = 0.6  # minimum horizontal space between two texts
 ROW_PITCH = 4.0  # forest row pitch
