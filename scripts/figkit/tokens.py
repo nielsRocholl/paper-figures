@@ -160,6 +160,7 @@ TILE_SPACE = 0.8  # between image tiles
 LABEL_SPACE = 1.0  # mark to its text
 SWATCH = 1.8
 SWATCH_LINE = 4.0
+SWATCH_INTERVAL = 9.0  # legend glyph of an interval: long enough to show its dashes
 LEGEND_SPACE = 3.2  # between legend entries
 
 PNG_DPI = 600

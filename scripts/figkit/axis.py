@@ -35,11 +35,12 @@ def hide(ax: Axes, axis: str, keep_labels: bool = False) -> None:
 
 def legend(fig: Figure, series: list, left: float, top: float, kind: str = "bar", stack: bool = False) -> float:
     """Swatch + name per series at (left, top) mm; returns the right edge. Prefer text.end_labels for lines. 'fine' matches lines.fine,
-    'hatch' the out-of-reach track of bars.diverging (ceil=), hatched in the series colour."""
-    assert kind in ("bar", "line", "marker", "fine", "hatch"), f"kind {kind!r} vs expected bar, line, marker, fine or hatch"
+    'hatch' the out-of-reach track of bars.diverging (ceil=), hatched in the series colour, 'interval' the glyph of forest.dots (an interval line with
+    caps and the marker in the middle, dashed where the Series has a dash)."""
+    assert kind in ("bar", "line", "marker", "fine", "hatch", "interval"), f"kind {kind!r} vs expected bar, line, marker, fine, hatch or interval"
     ms = T.FINE_MARKER_PT if kind == "fine" else T.MARKER_PT
     W, H = page(fig)
-    sw = T.SWATCH_LINE if kind in ("line", "fine") else T.SWATCH
+    sw = T.SWATCH_INTERVAL if kind == "interval" else T.SWATCH_LINE if kind in ("line", "fine") else T.SWATCH
     x, y, right = left, top + T.SWATCH / 2, left
     for s in series:
         lw = (T.FINE_LW_STRONG if s.strong else T.FINE_LW) if kind == "fine" else T.LW_DATA
@@ -47,6 +48,11 @@ def legend(fig: Figure, series: list, left: float, top: float, kind: str = "bar"
             fig.add_artist(Rectangle((x / W, 1 - (y + sw / 2) / H), sw / W, sw / H, transform=fig.transFigure, color=s.color, lw=0))
         elif kind == "hatch":
             fig.add_artist(Rectangle((x / W, 1 - (y + sw / 2) / H), sw / W, sw / H, transform=fig.transFigure, fc=T.TRACK, ec=s.color, hatch=T.HATCH, lw=0))
+        elif kind == "interval":
+            xs, ys = [x / W, (x + sw) / W], [1 - y / H] * 2
+            fig.add_artist(Line2D(xs, ys, transform=fig.transFigure, color=s.color, lw=T.LW_WHISKER, ls=s.dash or "-", solid_capstyle="butt"))
+            fig.add_artist(Line2D(xs, ys, transform=fig.transFigure, color=s.color, ls="none", marker="|", ms=T.CAP_PT, mew=T.LW_WHISKER))
+            fig.add_artist(Line2D([(x + sw / 2) / W], ys[:1], transform=fig.transFigure, color=s.color, ls="none", marker=s.marker, ms=T.MARKER_PT, mew=0))
         else:
             if kind != "marker":
                 fig.add_artist(Line2D([x / W, (x + sw) / W], [1 - y / H] * 2, transform=fig.transFigure, color=s.line or s.color, lw=lw, ls=s.dash or "-"))
