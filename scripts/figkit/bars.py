@@ -13,12 +13,12 @@ from figkit.text import interval, num, value_label
 from figkit.zoom import bridge, cut, watch
 
 
-def whisker(ax: Axes, at: float, lo: float, hi: float, color: str = T.WHISKER, horizontal: bool = False, transform=None, z: float = 5) -> None:
-    """The one interval glyph of the language: fine line and short caps with a hairline white edge, clear on any fill and over dots."""
+def whisker(ax: Axes, at: float, lo: float, hi: float, color: str = T.WHISKER, horizontal: bool = False, transform=None, z: float = 5, ls: str | tuple = "-") -> None:
+    """The one interval glyph of the language: fine line and short caps with a hairline white edge, clear on any fill and over dots. `ls` dashes the line only (the caps stay solid)."""
     tr = transform if transform is not None else ax.transData
     xs, ys = ([lo, hi], [at, at]) if horizontal else ([at, at], [lo, hi])
     for c, rim, dz in (("white", T.WHISKER_EDGE, 0.0), (color, 0.0, 0.1)):  # whole edge first, so it never cuts the ink
-        ax.plot(xs, ys, color=c, lw=T.LW_WHISKER + rim, solid_capstyle="butt", transform=tr, zorder=z + dz)
+        ax.plot(xs, ys, color=c, lw=T.LW_WHISKER + rim, ls=ls if not rim else "-", solid_capstyle="butt", transform=tr, zorder=z + dz)
         ax.plot(xs, ys, ls="none", marker="|" if horizontal else "_", ms=T.CAP_PT + rim, mew=T.LW_WHISKER + rim, color=c, transform=tr, zorder=z + dz)
 
 

@@ -35,7 +35,7 @@ def forest(ax: Axes, labels: list, est, lo, hi, s, xlim: tuple, ticks: list, nul
     right = dict(xycoords=("axes fraction", "data"), textcoords="offset points", ha="left", va="center", fontsize=T.PT_NOTE, color=T.INK2, annotation_clip=False)
     for i, e, a, b in zip(y, est, lo, hi):
         clear = a > null or b < null
-        whisker(ax, i, a, b, color=s.line or s.color, horizontal=True, z=2)
+        whisker(ax, i, a, b, color=s.line or s.color, horizontal=True, z=2, ls=ls)
         ax.plot([e], [i], ls="none", marker="o", ms=T.MARKER_PT, mew=0.7, mec=s.color, mfc=s.color if clear else "white", zorder=3)
         ax.annotate(interval(e, a, b, fmt, signed=not log), (1, i), xytext=(4, 0), **right)
     if header:
@@ -45,14 +45,14 @@ def forest(ax: Axes, labels: list, est, lo, hi, s, xlim: tuple, ticks: list, nul
     ax.spines["left"].set_visible(False)
 
 
-def dots(ax: Axes, y, est, lo, hi, series: list, fmt: str = "{:.1f}") -> None:
+def dots(ax: Axes, y, est, lo, hi, series: list, fmt: str = "{:.1f}", ls: str | tuple = "-") -> None:
     """One estimate per row with its interval and its value in a right-hand column; est/lo/hi/y shaped (series, groups).
-    Each row wears its Series colour and marker. No null line: for rates, not differences. Set limits (zoom.zoomed) first."""
+    Each row wears its Series colour and marker. No null line: for rates, not differences. `ls` dashes the interval lines (a second statistic in the same rows). Set limits (zoom.zoomed) first."""
     y, est, lo, hi = (np.asarray(v, float) for v in (y, est, lo, hi))
     assert y.shape == est.shape == lo.shape == hi.shape == (len(series), est.shape[1]), f"y {y.shape}, est {est.shape} vs expected ({len(series)}, groups)"
     for k, s in enumerate(series):
         for g in range(est.shape[1]):
-            whisker(ax, y[k, g], lo[k, g], hi[k, g], color=s.line or s.color, horizontal=True, z=2)
+            whisker(ax, y[k, g], lo[k, g], hi[k, g], color=s.line or s.color, horizontal=True, z=2, ls=ls)
             ax.plot([est[k, g]], [y[k, g]], ls="none", marker=s.marker, ms=T.MARKER_PT, mew=0.5, color=s.color, mec=s.line or "white", zorder=3, clip_on=False)
             ax.annotate(num(est[k, g], fmt), (1, y[k, g]), xycoords=("axes fraction", "data"), xytext=(4, 0), textcoords="offset points", ha="left", va="center",
                         fontsize=T.PT_BODY, color=T.INK if s.strong else T.INK2, fontweight="bold" if s.strong else "normal", annotation_clip=False)
